@@ -5,10 +5,22 @@ namespace App\Http\Controllers;
 use App\Models\ObjectVersion;
 use Illuminate\Http\Request;
 
+/**
+ * Handles API operations for storing and retrieving
+ * versioned key-value objects.
+ * @author Vandana Pareek
+ */
+
 class ObjectController extends Controller
 {
     
-    public function store(Request $request)
+    /**
+     * Creates a new version of a key-value object.
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+    */
+    public function store(Request $request): \Illuminate\Http\JsonResponse
     {
         // Get the JSON request body
         $data = $request->json()->all();
@@ -51,8 +63,15 @@ class ObjectController extends Controller
     }
     
 
- 
-    public function show(Request $request, string $key)
+    /**
+     * Retrieves the latest value for a key
+     * at a specified UNIX timestamp.
+     *
+     * @param Request $request
+     * @param string $key
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function show(Request $request, string $key): \Illuminate\Http\JsonResponse
     {
         $request->validate([
             'timestamp' => ['sometimes', 'integer', 'min:0'],
@@ -85,7 +104,12 @@ class ObjectController extends Controller
         ]);
     }
 
-    public function getAllRecords()
+    /**
+     * Retrieves all stored versions of all keys.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function getAllRecords(): \Illuminate\Http\JsonResponse
     {
         $records = ObjectVersion::orderBy('object_key')
             ->orderBy('timestamp')
