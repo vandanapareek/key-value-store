@@ -1,58 +1,173 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Key-Value Store API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A version-controlled key-value store built with **PHP, Laravel and
+MySQL**.
 
-## About Laravel
+The API allows clients to store values against keys, retrieve the latest
+value, retrieve historical values using UNIX timestamps and list all
+stored records.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+-   Store JSON values against keys.
+-   Maintain multiple versions of the same key.
+-   Retrieve the latest value for a key.
+-   Retrieve the value at a given timestamp.
+-   Retrieve all stored records.
+-   Automated tests and CI/CD using GitHub Actions.
+-   Automatic deployment to Laravel Cloud after successful tests.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+-   **Backend:** PHP 8.4, Laravel
+-   **Database:** MySQL 8
+-   **Local database:** Docker
+-   **Testing:** Laravel automated tests
+-   **CI/CD:** GitHub Actions
+-   **Hosting:** Laravel Cloud
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## API Endpoints
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Base URL:**\
+`https://key-value-store-production-uk5nqe.laravel.cloud`
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+  ---------------------------------------------------------------------------------------
+  Method                  Endpoint                                Description
+  ----------------------- --------------------------------------- -----------------------
+  POST                    `/object`                               Create a new key-value
+                                                                  version
 
-## Agentic Development
+  GET                     `/object/{key}`                         Retrieve the latest
+                                                                  value for a key
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+  GET                     `/object/{key}?timestamp={timestamp}`   Retrieve the value at a
+                                                                  given timestamp
 
-```bash
-composer require laravel/boost --dev
+  GET                     `/object/get_all_records`               Retrieve all stored
+                                                                  records
+  ---------------------------------------------------------------------------------------
 
-php artisan boost:install
+### 1. Create a new key-value version
+
+**POST** `/object`
+
+Request body:
+
+``` json
+{
+  "mykey": "value1"
+}
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Each POST request creates a new version. The timestamp is generated by
+the server in UNIX seconds (UTC).
 
-## Contributing
+### 2. Retrieve the latest value
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**GET** `/object/mykey`
 
-## Code of Conduct
+Example response:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+``` json
+{
+  "key": "mykey",
+  "value": "value1",
+  "timestamp": 1790000000
+}
+```
 
-## Security Vulnerabilities
+### 3. Retrieve a historical value
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**GET** `/object/mykey?timestamp=1790000100`
 
-## License
+Returns the latest version whose timestamp is less than or equal to the
+requested timestamp.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4. Retrieve all records
+
+**GET** `/object/get_all_records`
+
+Returns a JSON array containing all stored versions, including their
+keys, values and timestamps.
+
+## Local Setup
+
+### Requirements
+
+-   PHP 8.4+
+-   Composer
+-   Docker and Docker Compose
+
+### Installation
+
+Clone the repository:
+
+``` bash
+git clone https://github.com/vandanapareek/key-value-store.git
+cd key-value-store
+```
+
+Install dependencies:
+
+``` bash
+composer install
+```
+
+Create the environment file:
+
+``` bash
+cp .env.example .env
+php artisan key:generate
+```
+
+Configure the MySQL environment variables in `.env` to match
+`compose.yaml`. For local Laravel connections, use `127.0.0.1` and port
+`3307`.
+
+Start MySQL:
+
+``` bash
+docker compose up -d
+```
+
+Run database migrations:
+
+``` bash
+php artisan migrate
+```
+
+Start the application:
+
+``` bash
+php artisan serve
+```
+
+The application will be available at `http://127.0.0.1:8000`.
+
+## Running Tests
+
+Run the test suite using:
+
+``` bash
+php artisan test
+```
+
+## CI/CD
+
+GitHub Actions runs the automated test suite whenever code is pushed to
+the `main` branch or a pull request targets it.
+
+-   If tests pass on a push to `main`, GitHub Actions triggers a Laravel
+    Cloud deployment using a deploy hook.
+-   If tests fail, the deployment step is skipped.
+-   Pull requests run tests but do not trigger deployment.
+
+
+## Links
+
+-   **GitHub Repository:**
+    https://github.com/vandanapareek/key-value-store
+-   **Live Application:**
+    https://key-value-store-production-uk5nqe.laravel.cloud
+-   **Postman Collection:**
+    [View Postman Collection](https://github.com/vandanapareek/key-value-store/postman)
