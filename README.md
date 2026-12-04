@@ -170,4 +170,4 @@ the `main` branch or a pull request targets it.
 -   **Live Application:**
     https://key-value-store-production-uk5nqe.laravel.cloud
 -   **Postman Collection:**
-    [View Postman Collection](https://github.com/vandanapareek/key-value-store/postman)
+    [View Postman Collection](https://github.com/vandanapareek/key-value-store/tree/main/postman)
