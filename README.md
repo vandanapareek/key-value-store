@@ -9,7 +9,7 @@ stored records.
 
 ## Features
 
--   Store JSON values against keys.
+-   Store JSON/String values against keys.
 -   Maintain multiple versions of the same key.
 -   Retrieve the latest value for a key.
 -   Retrieve the value at a given timestamp.
@@ -90,67 +90,77 @@ requested timestamp.
 Returns a JSON array containing all stored versions, including their
 keys, values and timestamps.
 
+
 ## Local Setup
 
 ### Requirements
 
--   PHP 8.4+
--   Composer
--   Docker and Docker Compose
+- Docker Desktop
+- Git
+
+PHP and Composer do not need to be installed locally. Both run inside Docker.
 
 ### Installation
 
 Clone the repository:
 
-``` bash
+```bash
 git clone https://github.com/vandanapareek/key-value-store.git
 cd key-value-store
 ```
 
-Install dependencies:
+Create your environment file:
 
-``` bash
-composer install
-```
-
-Create the environment file:
-
-``` bash
+```bash
 cp .env.example .env
-php artisan key:generate
 ```
 
-Configure the MySQL environment variables in `.env` to match
-`compose.yaml`. For local Laravel connections, use `127.0.0.1` and port
-`3307`.
+**Database credentials:** The `.env.example` file includes placeholder credentials for local development. If you change the MySQL username or password, make sure `DB_USERNAME` matches `MYSQL_USER` and `DB_PASSWORD` matches `MYSQL_PASSWORD` in your `.env` file.
 
-Start MySQL:
+Generate an application key:
 
-``` bash
-docker compose up -d
+```bash
+docker compose run --rm app php artisan key:generate --show
+```
+
+Copy the generated key into the `APP_KEY` field in your `.env` file.
+
+Start the application and MySQL database:
+
+```bash
+docker compose up --build -d
 ```
 
 Run database migrations:
 
-``` bash
-php artisan migrate
+```bash
+docker compose exec app php artisan migrate --force
 ```
 
-Start the application:
+The API will be available at:
 
-``` bash
-php artisan serve
+`http://localhost:8000`
+
+### Running Tests
+
+Run the automated test suite:
+
+```bash
+docker compose exec app php artisan test
 ```
 
-The application will be available at `http://127.0.0.1:8000`.
+### Stopping the Application
 
-## Running Tests
+Stop the containers:
 
-Run the test suite using:
-
-``` bash
-php artisan test
+```bash
+docker compose down
 ```
+
+The MySQL data is stored in a persistent Docker volume and is preserved when containers are stopped.
+
+**Note:** Avoid `docker compose down -v` unless you intentionally want to delete the database volume.
+
 
 ## CI/CD
 

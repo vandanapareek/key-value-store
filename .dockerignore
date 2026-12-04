@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+
+.git
+.gitignore
+
+/vendor
+/node_modules
+
+/database/*.sqlite
+
+.phpunit.result.cache
+.DS_Store

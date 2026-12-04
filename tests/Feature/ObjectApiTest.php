@@ -24,10 +24,10 @@ class ObjectApiTest extends TestCase
                 ],
             ]);
 
-        $this->assertDatabaseHas('object_versions', [
-            'object_key' => 'mykey',
-            'value' => '"value1"',
-        ]);
+        $record = \App\Models\ObjectVersion::where('object_key', 'mykey')
+            ->firstOrFail();
+        
+        $this->assertSame('value1', $record->value);
     }
 
     public function test_it_returns_the_latest_value_for_a_key(): void
