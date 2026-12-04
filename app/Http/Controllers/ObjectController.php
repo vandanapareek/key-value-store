@@ -25,18 +25,18 @@ class ObjectController extends Controller
         $value = $data[$key];
 
         // Validate the key
-        if (!is_string($key) || trim($key) === '') {
+        if (!is_string($key) || trim($key) === '' || mb_strlen($key) > 255) {
             return response()->json([
-                'message' => 'Key must be a non-empty string.',
+                'message' => 'Key must be a non-empty string with a maximum length of 255 characters.',
             ], 422);
         }
-    
+
         if ($value === null) {
             return response()->json([
                 'message' => 'Value cannot be null.',
             ], 422);
         }
-        
+
         // Create a new version
         $record = ObjectVersion::create([
             'object_key' => $key,

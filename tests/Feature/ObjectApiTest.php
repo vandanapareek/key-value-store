@@ -83,7 +83,6 @@ class ObjectApiTest extends TestCase
             ]);
     }
 
-
     public function test_it_returns_all_stored_versions(): void
     {
         $this->postJson('/object', [
@@ -234,7 +233,7 @@ class ObjectApiTest extends TestCase
 
         $emptyKeyResponse->assertStatus(422)
             ->assertJson([
-                'message' => 'Key must be a non-empty string.',
+                'message' => 'Key must be a non-empty string with a maximum length of 255 characters.',
             ]);
 
         $whitespaceKeyResponse = $this->postJson('/object', [
@@ -243,7 +242,7 @@ class ObjectApiTest extends TestCase
 
         $whitespaceKeyResponse->assertStatus(422)
             ->assertJson([
-                'message' => 'Key must be a non-empty string.',
+                'message' => 'Key must be a non-empty string with a maximum length of 255 characters.',
             ]);
 
         $this->assertDatabaseCount('object_versions', 0);
@@ -259,5 +258,16 @@ class ObjectApiTest extends TestCase
             ]);
 
         $this->assertDatabaseCount('object_versions', 0);
+    }
+
+    public function test_it_rejects_keys_longer_than_255_characters(): void
+    {
+        $key = str_repeat('a', 256);
+
+        $response = $this->postJson('/object', [
+            $key => 'test value',
+        ]);
+
+        $response->assertUnprocessable();
     }
 }
