@@ -31,22 +31,12 @@ stored records.
 **Base URL:**\
 `https://key-value-store-production-uk5nqe.laravel.cloud`
 
-  ---------------------------------------------------------------------------------------
-  Method                  Endpoint                                Description
-  ----------------------- --------------------------------------- -----------------------
-  POST                    `/object`                               Create a new key-value
-                                                                  version
-
-  GET                     `/object/{key}`                         Retrieve the latest
-                                                                  value for a key
-
-  GET                     `/object/{key}?timestamp={timestamp}`   Retrieve the value at a
-                                                                  given timestamp
-
-  GET                     `/object/get_all_records`               Retrieve all stored
-                                                                  records
-  ---------------------------------------------------------------------------------------
-
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/object` | Create a new key-value version |
+| GET | `/object/{key}` | Retrieve the latest value for a key |
+| GET | `/object/{key}?timestamp={timestamp}` | Retrieve the value at a given timestamp |
+| GET | `/object/get_all_records` | Retrieve all stored records |
 
 ### 1. Create a new key-value version
 
