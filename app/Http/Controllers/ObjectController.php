@@ -22,6 +22,13 @@ class ObjectController extends Controller
     */
     public function store(Request $request): \Illuminate\Http\JsonResponse
     {
+        // Check raw payload size FIRST before parsing JSON (1 MB = 1048576 bytes)
+        if (strlen($request->getContent()) > 1048576) {
+            return response()->json([
+                'message' => 'Payload exceeds the maximum allowed size of 1 MB.',
+            ], 413);
+        }
+
         // Get the JSON request body
         $data = $request->json()->all();
     
