@@ -28,7 +28,7 @@ class ObjectController extends Controller
                 'message' => 'Payload exceeds the maximum allowed size of 1 MB.',
             ], 413);
         }
-
+        
         // Get the JSON request body
         $data = $request->json()->all();
     
@@ -117,12 +117,9 @@ class ObjectController extends Controller
      * @return \Illuminate\Http\JsonResponse
      */
     public function getAllRecords(): \Illuminate\Http\JsonResponse
-    {
-        $records = ObjectVersion::orderBy('object_key')
-            ->orderBy('timestamp')
-            ->orderBy('id')
-            ->get();
-    
+    {    
+        $records = ObjectVersion::orderBy('id')
+        ->get();
         return response()->json(
             $records->map(function ($record) {
                 return [
