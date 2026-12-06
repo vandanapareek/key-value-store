@@ -186,11 +186,15 @@ The API will be available at:
 
 ### Running Tests
 
-Run the automated test suite:
+Run the automated test suite using the dedicated Docker testing service:
 
 ```bash
-docker compose exec app php artisan test
+docker compose run --rm --build test
 ```
+
+The testing service uses an isolated in-memory SQLite database,
+ensuring that automated tests do not modify or delete application
+data stored in MySQL.
 
 ### Stopping the Application
 

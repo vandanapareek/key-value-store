@@ -9,6 +9,16 @@ class ObjectApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function beforeRefreshingDatabase(): void
+    {
+        $this->assertSame('sqlite', config('database.default'));
+    
+        $this->assertSame(
+            ':memory:',
+            \Illuminate\Support\Facades\DB::connection()->getDatabaseName()
+        );
+    }
+
     public function test_it_rejects_payloads_exceeding_one_megabyte(): void
     {
         // Generate a string slightly over 1 MB (1,048,576 bytes)
